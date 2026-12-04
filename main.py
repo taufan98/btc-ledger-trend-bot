@@ -148,6 +148,11 @@ class Bot:
         if st is None:
             st = self.assets[asset] = AssetState()
             st._last_t = t
+        elif t <= st._last_t:
+            # A duplicate or out-of-order line for this asset (the replay never
+            # sends one): answer hold without touching any state, so the bot
+            # stays in lockstep and never double-counts a fill.
+            return HOLD
         if st.pending is not None:
             self._apply_fill(asset, {"t": t, "o": o})
         st._last_t = t
